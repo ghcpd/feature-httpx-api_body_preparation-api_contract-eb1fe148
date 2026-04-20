@@ -60,7 +60,7 @@ def _prepare_body_kwargs(
     elif data is not None:
         kwargs["data"] = data
     elif content is not None:
-        kwargs["data"] = content
+        kwargs["content"] = content
     return kwargs
 
 
