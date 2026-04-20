@@ -1,0 +1,65 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_gpt-5.4_aw79pzo1/repo  (read & edit files here)
+- Docker container: bugbash-6b440728  (test here, repo mounted at /repo)
+
+## Problem Statement
+## DeprecationWarning when POSTing bytes content after upgrade
+
+Hi, I just upgraded httpx to the latest version and I'm now getting a strange deprecation warning when I try to POST binary content. My code hasn't changed at all — it worked perfectly before the upgrade.
+
+I'm doing something like:
+
+```python
+import httpx
+response = httpx.post("https://api.example.com/upload", content=b"my binary data")
+```
+
+After upgrading I get a `DeprecationWarning` saying something about using `content=` to upload raw bytes — which is exactly what I'm already doing! It's telling me to do the thing I'm already doing. Very confusing.
+
+The same thing happens with PUT and PATCH requests too. Basically anything where I pass raw bytes or a byte stream through the `content` parameter to the top-level convenience functions (httpx.post, httpx.put, etc.) now triggers this warning.
+
+In my CI pipeline we have warnings configured as errors so this is actually breaking our builds completely. We can't deploy until this is resolved.
+
+I also tried passing a byte iterator and a streaming object — same issue. Only GET/DELETE/HEAD/OPTIONS work fine since those don't typically send a body.
+
+I'm wondering if maybe there was some change in how the content encoding works? Or maybe a dependency update changed something? I know there used to be a `data` parameter that got deprecated in favor of `content` — maybe something got mixed up with that migration?
+
+This is blocking our production deployments. Any help would be appreciated!
+
+Environment:
+- Python 3.11
+- httpx latest from pip
+- Linux (Ubuntu 22.04)
+- Also reproduced on macOS
+
+## Setup (if needed)
+```bash
+docker exec bugbash-6b440728 bash -c "cd /repo && pip install -e '.[brotli,cli,zstd]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_gpt-5.4_aw79pzo1/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-6b440728 bash -c "cd /repo && python3 -m pytest tests/test_api.py::test_patch tests/test_api.py::test_post tests/test_api.py::test_post_byte_iterator tests/test_api.py::test_post_byte_stream tests/test_api.py::test_put -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_gpt-5.4_aw79pzo1/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_gpt-5.4_aw79pzo1/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-6b440728 bash -c "cd /repo && python3 -m pytest tests/test_api.py::test_patch tests/test_api.py::test_post tests/test_api.py::test_post_byte_iterator tests/test_api.py::test_post_byte_stream tests/test_api.py::test_put -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_gpt-5.4_aw79pzo1/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
