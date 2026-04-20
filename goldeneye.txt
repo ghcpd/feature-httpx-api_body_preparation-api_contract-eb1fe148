@@ -1,0 +1,1222 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `50ec55f6-a682-4d73-bb3d-231f169bebad`  
+> - **Started:** 4/20/2026, 7:13:08 AM  
+> - **Duration:** 1m 5s  
+> - **Exported:** 4/20/2026, 7:14:14 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_66147503.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_66147503.txt.**
+
+/tmp/prompt_66147503.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo  (read & edit files here)
+8. - Docker container: bugbash-0b982bf3  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## DeprecationWarning when POSTing bytes content after upgrade
+12. 
+13. Hi, I just upgraded httpx to the latest version and I'm now getting a strange deprecation warning when I try to POST binary content. My code hasn't changed at all — it worked perfectly before the upgrade.
+14. 
+15. I'm doing something like:
+16. 
+17. ```python
+18. import httpx
+19. response = httpx.post("https://api.example.com/upload", content=b"my binary data")
+20. ```
+21. 
+22. After upgrading I get a `DeprecationWarning` saying something about using `content=` to upload raw bytes — which is exactly what I'm already doing! It's telling me to do the thing I'm already doing. Very confusing.
+23. 
+24. The same thing happens with PUT and PATCH requests too. Basically anything where I pass raw bytes or a byte stream through the `content` parameter to the top-level convenience functions (httpx.post, httpx.put, etc.) now triggers this warning.
+25. 
+26. In my CI pipeline we have warnings configured as errors so this is actually breaking our builds completely. We can't deploy until this is resolved.
+27. 
+28. I also tried passing a byte iterator and a streaming object — same issue. Only GET/DELETE/HEAD/OPTIONS work fine since those don't typically send a body.
+29. 
+30. I'm wondering if maybe there was some change in how the content encoding works? Or maybe a dependency update changed something? I know there used to be a `data` parameter that got deprecated in favor of `content` — maybe something got mixed up with that migration?
+31. 
+32. This is blocking our production deployments. Any help would be appreciated!
+33. 
+34. Environment:
+35. - Python 3.11
+36. - httpx latest from pip
+37. - Linux (Ubuntu 22.04)
+38. - Also reproduced on macOS
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-0b982bf3 bash -c "cd /repo && pip install -e '.[brotli,cli,zstd]'"
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-0b982bf3 bash -c "cd /repo && python3 -m pytest tests/test_api.py::test_patch tests/test_api.py::test_post tests/test_api.py::test_post_byte_iterator tests/test_api.py::test_post_byte_stream tests/test_api.py::test_put -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-0b982bf3 bash -c "cd /repo && python3 -m pytest tests/test_api.py::test_patch tests/test_api.py::test_post tests/test_api.py::test_post_byte_iterator tests/test_api.py::test_post_byte_stream tests/test_api.py::test_put -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `bash`
+
+**Check repo status and cwd**
+
+$ git --no-pager status --short && echo '---' && pwd
+
+```
+?? final_prompt.txt
+---
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I'm tracing the warning path now and patching it at the convenience API layer.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "DeprecationWarning|deprecated|content=.*data|data=.*content",
+  "path": "/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>12 lines</summary>
+
+```
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py:        content=content, data=data, files=files, json=json
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py:        content=content, data=data, files=files, json=json
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_content.py:        warnings.warn(message, DeprecationWarning, stacklevel=2)
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_urls.py:        warnings.warn("URL.raw is deprecated.")
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_config.py:            "`verify=<str>` is deprecated. "
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_config.py:        warnings.warn(message, DeprecationWarning)
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_config.py:            "`cert=...` is deprecated. Use `verify=<ssl_context>` instead,"
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_config.py:        warnings.warn(message, DeprecationWarning)
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_client.py:                "Setting per-request cookies=<...> is being deprecated, because "
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_client.py:            warnings.warn(message, DeprecationWarning, stacklevel=2)
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_client.py:                "Setting per-request cookies=<...> is being deprecated, because "
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_client.py:            warnings.warn(message, DeprecationWarning, stacklevel=2)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py.**
+
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py
+
+<details>
+<summary>497 lines</summary>
+
+````
+1. from __future__ import annotations
+2. 
+3. import typing
+4. from contextlib import contextmanager
+5. 
+6. from ._client import Client
+7. from ._config import DEFAULT_TIMEOUT_CONFIG
+8. from ._models import Response
+9. from ._types import (
+10.     AuthTypes,
+11.     CookieTypes,
+12.     HeaderTypes,
+13.     ProxyTypes,
+14.     QueryParamTypes,
+15.     RequestContent,
+16.     RequestData,
+17.     RequestExtensions,
+18.     RequestFiles,
+19.     TimeoutTypes,
+20. )
+21. from ._urls import URL
+22. 
+23. if typing.TYPE_CHECKING:
+24.     import ssl  # pragma: no cover
+25. 
+26. 
+27. __all__ = [
+28.     "delete",
+29.     "get",
+30.     "head",
+31.     "options",
+32.     "patch",
+33.     "post",
+34.     "put",
+35.     "request",
+36.     "stream",
+37. ]
+38. 
+39. 
+40. def _prepare_body_kwargs(
+41.     content: RequestContent | None = None,
+42.     data: RequestData | None = None,
+43.     files: RequestFiles | None = None,
+44.     json: typing.Any | None = None,
+45. ) -> dict[str, typing.Any]:
+46.     """
+47.     Prepare body-related keyword arguments for the client request call.
+48. 
+49.     Resolves the body parameters into a clean set of kwargs, ensuring
+50.     that only relevant body parameters are forwarded to the client.
+51.     """
+52.     kwargs: dict[str, typing.Any] = {}
+53. 
+54.     if json is not None:
+55.         kwargs["json"] = json
+56.     elif files is not None:
+57.         kwargs["files"] = files
+58.         if data is not None:
+59.             kwargs["data"] = data
+60.     elif data is not None:
+61.         kwargs["data"] = data
+62.     elif content is not None:
+63.         kwargs["data"] = content
+64.     return kwargs
+65. 
+66. 
+67. def request(
+68.     method: str,
+69.     url: URL | str,
+70.     *,
+71.     params: QueryParamTypes | None = None,
+72.     content: RequestContent | None = None,
+73.     data: RequestData | None = None,
+74.     files: RequestFiles | None = None,
+75.     json: typing.Any | None = None,
+76.     headers: HeaderTypes | None = None,
+77.     cookies: CookieTypes | None = None,
+78.     auth: AuthTypes | None = None,
+79.     proxy: ProxyTypes | None = None,
+80.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+81.     follow_redirects: bool = False,
+82.     verify: ssl.SSLContext | str | bool = True,
+83.     trust_env: bool = True,
+84.     extensions: RequestExtensions | None = None,
+85.     default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+86. ) -> Response:
+87.     """
+88.     Sends an HTTP request.
+89. 
+90.     **Parameters:**
+91. 
+92.     * **method** - HTTP method for the new `Request` object: `GET`, `OPTIONS`,
+93.     `HEAD`, `POST`, `PUT`, `PATCH`, or `DELETE`.
+94.     * **url** - URL for the new `Request` object.
+95.     * **params** - *(optional)* Query parameters to include in the URL, as a
+96.     string, dictionary, or sequence of two-tuples.
+97.     * **content** - *(optional)* Binary content to include in the body of the
+98.     request, as bytes or a byte iterator.
+99.     * **data** - *(optional)* Form data to include in the body of the request,
+100.     as a dictionary.
+101.     * **files** - *(optional)* A dictionary of upload files to include in the
+102.     body of the request.
+103.     * **json** - *(optional)* A JSON serializable object to include in the body
+104.     of the request.
+105.     * **headers** - *(optional)* Dictionary of HTTP headers to include in the
+106.     request.
+107.     * **cookies** - *(optional)* Dictionary of Cookie items to include in the
+108.     request.
+109.     * **auth** - *(optional)* An authentication class to use when sending the
+110.     request.
+111.     * **proxy** - *(optional)* A proxy URL where all the traffic should be routed.
+112.     * **timeout** - *(optional)* The timeout configuration to use when sending
+113.     the request.
+114.     * **follow_redirects** - *(optional)* Enables or disables HTTP redirects.
+115.     * **verify** - *(optional)* Either `True` to use an SSL context with the
+116.     default CA bundle, `False` to disable verification, or an instance of
+117.     `ssl.SSLContext` to use a custom context.
+118.     * **trust_env** - *(optional)* Enables or disables usage of environment
+119.     variables for configuration.
+120.     * **extensions** - *(optional)* A dictionary of request extensions to include
+121.     in the request.
+122.     * **default_encoding** - *(optional)* The default encoding to use for
+123.     decoding response text. Default: "utf-8".
+124. 
+125.     **Returns:** `Response`
+126. 
+127.     Usage:
+128. 
+129.     ```
+130.     >>> import httpx
+131.     >>> response = httpx.request('GET', 'https://httpbin.org/get')
+132.     >>> response
+133.     <Response [200 OK]>
+134.     ```
+135.     """
+136.     method = method.strip().upper()
+137.     body_kwargs = _prepare_body_kwargs(
+138.         content=content, data=data, files=files, json=json
+139.     )
+140. 
+141.     with Client(
+142.         cookies=cookies,
+143.         proxy=proxy,
+144.         verify=verify,
+145.         timeout=timeout,
+146.         trust_env=trust_env,
+147.         default_encoding=default_encoding,
+148.     ) as client:
+149.         return client.request(
+150.             method=method,
+151.             url=url,
+152.             params=params,
+153.             headers=headers,
+154.             auth=auth,
+155.             follow_redirects=follow_redirects,
+156.             extensions=extensions,
+157.             **body_kwargs,
+158.         )
+159. 
+160. 
+161. @contextmanager
+162. def stream(
+163.     method: str,
+164.     url: URL | str,
+165.     *,
+166.     params: QueryParamTypes | None = None,
+167.     content: RequestContent | None = None,
+168.     data: RequestData | None = None,
+169.     files: RequestFiles | None = None,
+170.     json: typing.Any | None = None,
+171.     headers: HeaderTypes | None = None,
+172.     cookies: CookieTypes | None = None,
+173.     auth: AuthTypes | None = None,
+174.     proxy: ProxyTypes | None = None,
+175.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+176.     follow_redirects: bool = False,
+177.     verify: ssl.SSLContext | str | bool = True,
+178.     trust_env: bool = True,
+179.     extensions: RequestExtensions | None = None,
+180.     default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+181. ) -> typing.Iterator[Response]:
+182.     """
+183.     Alternative to `httpx.request()` that streams the response body
+184.     instead of loading it into memory at once.
+185. 
+186.     **Parameters**: See `httpx.request`.
+187. 
+188.     See also: [Streaming Responses][0]
+189. 
+190.     [0]: /quickstart#streaming-responses
+191.     """
+192.     method = method.strip().upper()
+193.     body_kwargs = _prepare_body_kwargs(
+194.         content=content, data=data, files=files, json=json
+195.     )
+196. 
+197.     with Client(
+198.         cookies=cookies,
+199.         proxy=proxy,
+200.         verify=verify,
+201.         timeout=timeout,
+202.         trust_env=trust_env,
+203.         default_encoding=default_encoding,
+204.     ) as client:
+205.         with client.stream(
+206.             method=method,
+207.             url=url,
+208.             params=params,
+209.             headers=headers,
+210.             auth=auth,
+211.             follow_redirects=follow_redirects,
+212.             extensions=extensions,
+213.             **body_kwargs,
+214.         ) as response:
+215.             yield response
+216. 
+217. 
+218. def get(
+219.     url: URL | str,
+220.     *,
+221.     params: QueryParamTypes | None = None,
+222.     headers: HeaderTypes | None = None,
+223.     cookies: CookieTypes | None = None,
+224.     auth: AuthTypes | None = None,
+225.     proxy: ProxyTypes | None = None,
+226.     follow_redirects: bool = False,
+227.     verify: ssl.SSLContext | str | bool = True,
+228.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+229.     trust_env: bool = True,
+230.     extensions: RequestExtensions | None = None,
+231. ) -> Response:
+232.     """
+233.     Sends a `GET` request.
+234. 
+235.     **Parameters**: See `httpx.request`.
+236. 
+237.     Note that the `data`, `files`, `json` and `content` parameters are not available
+238.     on this function, as `GET` requests should not include a request body.
+239.     """
+240.     return request(
+241.         "GET",
+242.         url,
+243.         params=params,
+244.         headers=headers,
+245.         cookies=cookies,
+246.         auth=auth,
+247.         proxy=proxy,
+248.         follow_redirects=follow_redirects,
+249.         verify=verify,
+250.         timeout=timeout,
+251.         trust_env=trust_env,
+252.         extensions=extensions,
+253.     )
+254. 
+255. 
+256. def options(
+257.     url: URL | str,
+258.     *,
+259.     params: QueryParamTypes | None = None,
+260.     headers: HeaderTypes | None = None,
+261.     cookies: CookieTypes | None = None,
+262.     auth: AuthTypes | None = None,
+263.     proxy: ProxyTypes | None = None,
+264.     follow_redirects: bool = False,
+265.     verify: ssl.SSLContext | str | bool = True,
+266.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+267.     trust_env: bool = True,
+268.     extensions: RequestExtensions | None = None,
+269. ) -> Response:
+270.     """
+271.     Sends an `OPTIONS` request.
+272. 
+273.     **Parameters**: See `httpx.request`.
+274. 
+275.     Note that the `data`, `files`, `json` and `content` parameters are not available
+276.     on this function, as `OPTIONS` requests should not include a request body.
+277.     """
+278.     return request(
+279.         "OPTIONS",
+280.         url,
+281.         params=params,
+282.         headers=headers,
+283.         cookies=cookies,
+284.         auth=auth,
+285.         proxy=proxy,
+286.         follow_redirects=follow_redirects,
+287.         verify=verify,
+288.         timeout=timeout,
+289.         trust_env=trust_env,
+290.         extensions=extensions,
+291.     )
+292. 
+293. 
+294. def head(
+295.     url: URL | str,
+296.     *,
+297.     params: QueryParamTypes | None = None,
+298.     headers: HeaderTypes | None = None,
+299.     cookies: CookieTypes | None = None,
+300.     auth: AuthTypes | None = None,
+301.     proxy: ProxyTypes | None = None,
+302.     follow_redirects: bool = False,
+303.     verify: ssl.SSLContext | str | bool = True,
+304.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+305.     trust_env: bool = True,
+306.     extensions: RequestExtensions | None = None,
+307. ) -> Response:
+308.     """
+309.     Sends a `HEAD` request.
+310. 
+311.     **Parameters**: See `httpx.request`.
+312. 
+313.     Note that the `data`, `files`, `json` and `content` parameters are not available
+314.     on this function, as `HEAD` requests should not include a request body.
+315.     """
+316.     return request(
+317.         "HEAD",
+318.         url,
+319.         params=params,
+320.         headers=headers,
+321.         cookies=cookies,
+322.         auth=auth,
+323.         proxy=proxy,
+324.         follow_redirects=follow_redirects,
+325.         verify=verify,
+326.         timeout=timeout,
+327.         trust_env=trust_env,
+328.         extensions=extensions,
+329.     )
+330. 
+331. 
+332. def post(
+333.     url: URL | str,
+334.     *,
+335.     content: RequestContent | None = None,
+336.     data: RequestData | None = None,
+337.     files: RequestFiles | None = None,
+338.     json: typing.Any | None = None,
+339.     params: QueryParamTypes | None = None,
+340.     headers: HeaderTypes | None = None,
+341.     cookies: CookieTypes | None = None,
+342.     auth: AuthTypes | None = None,
+343.     proxy: ProxyTypes | None = None,
+344.     follow_redirects: bool = False,
+345.     verify: ssl.SSLContext | str | bool = True,
+346.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+347.     trust_env: bool = True,
+348.     extensions: RequestExtensions | None = None,
+349. ) -> Response:
+350.     """
+351.     Sends a `POST` request.
+352. 
+353.     **Parameters**: See `httpx.request`.
+354.     """
+355.     return request(
+356.         "POST",
+357.         url,
+358.         content=content,
+359.         data=data,
+360.         files=files,
+361.         json=json,
+362.         params=params,
+363.         headers=headers,
+364.         cookies=cookies,
+365.         auth=auth,
+366.         proxy=proxy,
+367.         follow_redirects=follow_redirects,
+368.         verify=verify,
+369.         timeout=timeout,
+370.         trust_env=trust_env,
+371.         extensions=extensions,
+372.     )
+373. 
+374. 
+375. def put(
+376.     url: URL | str,
+377.     *,
+378.     content: RequestContent | None = None,
+379.     data: RequestData | None = None,
+380.     files: RequestFiles | None = None,
+381.     json: typing.Any | None = None,
+382.     params: QueryParamTypes | None = None,
+383.     headers: HeaderTypes | None = None,
+384.     cookies: CookieTypes | None = None,
+385.     auth: AuthTypes | None = None,
+386.     proxy: ProxyTypes | None = None,
+387.     follow_redirects: bool = False,
+388.     verify: ssl.SSLContext | str | bool = True,
+389.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+390.     trust_env: bool = True,
+391.     extensions: RequestExtensions | None = None,
+392. ) -> Response:
+393.     """
+394.     Sends a `PUT` request.
+395. 
+396.     **Parameters**: See `httpx.request`.
+397.     """
+398.     return request(
+399.         "PUT",
+400.         url,
+401.         content=content,
+402.         data=data,
+403.         files=files,
+404.         json=json,
+405.         params=params,
+406.         headers=headers,
+407.         cookies=cookies,
+408.         auth=auth,
+409.         proxy=proxy,
+410.         follow_redirects=follow_redirects,
+411.         verify=verify,
+412.         timeout=timeout,
+413.         trust_env=trust_env,
+414.         extensions=extensions,
+415.     )
+416. 
+417. 
+418. def patch(
+419.     url: URL | str,
+420.     *,
+421.     content: RequestContent | None = None,
+422.     data: RequestData | None = None,
+423.     files: RequestFiles | None = None,
+424.     json: typing.Any | None = None,
+425.     params: QueryParamTypes | None = None,
+426.     headers: HeaderTypes | None = None,
+427.     cookies: CookieTypes | None = None,
+428.     auth: AuthTypes | None = None,
+429.     proxy: ProxyTypes | None = None,
+430.     follow_redirects: bool = False,
+431.     verify: ssl.SSLContext | str | bool = True,
+432.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+433.     trust_env: bool = True,
+434.     extensions: RequestExtensions | None = None,
+435. ) -> Response:
+436.     """
+437.     Sends a `PATCH` request.
+438. 
+439.     **Parameters**: See `httpx.request`.
+440.     """
+441.     return request(
+442.         "PATCH",
+443.         url,
+444.         content=content,
+445.         data=data,
+446.         files=files,
+447.         json=json,
+448.         params=params,
+449.         headers=headers,
+450.         cookies=cookies,
+451.         auth=auth,
+452.         proxy=proxy,
+453.         follow_redirects=follow_redirects,
+454.         verify=verify,
+455.         timeout=timeout,
+456.         trust_env=trust_env,
+457.         extensions=extensions,
+458.     )
+459. 
+460. 
+461. def delete(
+462.     url: URL | str,
+463.     *,
+464.     params: QueryParamTypes | None = None,
+465.     headers: HeaderTypes | None = None,
+466.     cookies: CookieTypes | None = None,
+467.     auth: AuthTypes | None = None,
+468.     proxy: ProxyTypes | None = None,
+469.     follow_redirects: bool = False,
+470.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+471.     verify: ssl.SSLContext | str | bool = True,
+472.     trust_env: bool = True,
+473.     extensions: RequestExtensions | None = None,
+474. ) -> Response:
+475.     """
+476.     Sends a `DELETE` request.
+477. 
+478.     **Parameters**: See `httpx.request`.
+479. 
+480.     Note that the `data`, `files`, `json` and `content` parameters are not available
+481.     on this function, as `DELETE` requests should not include a request body.
+482.     """
+483.     return request(
+484.         "DELETE",
+485.         url,
+486.         params=params,
+487.         headers=headers,
+488.         cookies=cookies,
+489.         auth=auth,
+490.         proxy=proxy,
+491.         follow_redirects=follow_redirects,
+492.         verify=verify,
+493.         timeout=timeout,
+494.         trust_env=trust_env,
+495.         extensions=extensions,
+496.     )
+497.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_content.py.**
+
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_content.py
+
+<details>
+<summary>275 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import inspect
+4. import warnings
+5. from json import dumps as json_dumps
+6. from typing import (
+7.     Any,
+8.     AsyncIterable,
+9.     AsyncIterator,
+10.     Iterable,
+11.     Iterator,
+12.     Mapping,
+13. )
+14. from urllib.parse import urlencode
+15. 
+16. from ._exceptions import StreamClosed, StreamConsumed
+17. from ._multipart import MultipartStream
+18. from ._types import (
+19.     AsyncByteStream,
+20.     RequestContent,
+21.     RequestData,
+22.     RequestFiles,
+23.     ResponseContent,
+24.     SyncByteStream,
+25. )
+26. from ._utils import peek_filelike_length, primitive_value_to_str
+27. 
+28. __all__ = ["ByteStream"]
+29. 
+30. 
+31. class ByteStream(AsyncByteStream, SyncByteStream):
+32.     def __init__(self, stream: bytes) -> None:
+33.         self._stream = stream
+34. 
+35.     def __iter__(self) -> Iterator[bytes]:
+36.         yield self._stream
+37. 
+38.     async def __aiter__(self) -> AsyncIterator[bytes]:
+39.         yield self._stream
+40. 
+41. 
+42. class IteratorByteStream(SyncByteStream):
+43.     CHUNK_SIZE = 65_536
+44. 
+45.     def __init__(self, stream: Iterable[bytes]) -> None:
+46.         self._stream = stream
+47.         self._is_stream_consumed = False
+48.         self._is_generator = inspect.isgenerator(stream)
+49. 
+50.     def __iter__(self) -> Iterator[bytes]:
+51.         if self._is_stream_consumed and self._is_generator:
+52.             raise StreamConsumed()
+53. 
+54.         self._is_stream_consumed = True
+55.         if hasattr(self._stream, "read"):
+56.             # File-like interfaces should use 'read' directly.
+57.             chunk = self._stream.read(self.CHUNK_SIZE)
+58.             while chunk:
+59.                 yield chunk
+60.                 chunk = self._stream.read(self.CHUNK_SIZE)
+61.         else:
+62.             # Otherwise iterate.
+63.             for part in self._stream:
+64.                 yield part
+65. 
+66. 
+67. class AsyncIteratorByteStream(AsyncByteStream):
+68.     CHUNK_SIZE = 65_536
+69. 
+70.     def __init__(self, stream: AsyncIterable[bytes]) -> None:
+71.         self._stream = stream
+72.         self._is_stream_consumed = False
+73.         self._is_generator = inspect.isasyncgen(stream)
+74. 
+75.     async def __aiter__(self) -> AsyncIterator[bytes]:
+76.         if self._is_stream_consumed and self._is_generator:
+77.             raise StreamConsumed()
+78. 
+79.         self._is_stream_consumed = True
+80.         if hasattr(self._stream, "aread"):
+81.             # File-like interfaces should use 'aread' directly.
+82.             chunk = await self._stream.aread(self.CHUNK_SIZE)
+83.             while chunk:
+84.                 yield chunk
+85.                 chunk = await self._stream.aread(self.CHUNK_SIZE)
+86.         else:
+87.             # Otherwise iterate.
+88.             async for part in self._stream:
+89.                 yield part
+90. 
+91. 
+92. class UnattachedStream(AsyncByteStream, SyncByteStream):
+93.     """
+94.     If a request or response is serialized using pickle, then it is no longer
+95.     attached to a stream for I/O purposes. Any stream operations should result
+96.     in `httpx.StreamClosed`.
+97.     """
+98. 
+99.     def __iter__(self) -> Iterator[bytes]:
+100.         raise StreamClosed()
+101. 
+102.     async def __aiter__(self) -> AsyncIterator[bytes]:
+103.         raise StreamClosed()
+104.         yield b""  # pragma: no cover
+105. 
+106. 
+107. def encode_content(
+108.     content: str | bytes | Iterable[bytes] | AsyncIterable[bytes],
+109. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+110.     if isinstance(content, (bytes, str)):
+111.         body = content.encode("utf-8") if isinstance(content, str) else content
+112.         content_length = len(body)
+113.         headers = {"Content-Length": str(content_length)} if body else {}
+114.         return headers, ByteStream(body)
+115. 
+116.     elif isinstance(content, Iterable) and not isinstance(content, dict):
+117.         # `not isinstance(content, dict)` is a bit oddly specific, but it
+118.         # catches a case that's easy for users to make in error, and would
+119.         # otherwise pass through here, like any other bytes-iterable,
+120.         # because `dict` happens to be iterable. See issue #2491.
+121.         content_length_or_none = peek_filelike_length(content)
+122. 
+123.         if content_length_or_none is None:
+124.             headers = {"Transfer-Encoding": "chunked"}
+125.         else:
+126.             headers = {"Content-Length": str(content_length_or_none)}
+127.         return headers, IteratorByteStream(content)  # type: ignore
+128. 
+129.     elif isinstance(content, AsyncIterable):
+130.         headers = {"Transfer-Encoding": "chunked"}
+131.         return headers, AsyncIteratorByteStream(content)
+132. 
+133.     raise TypeError(f"Unexpected type for 'content', {type(content)!r}")
+134. 
+135. 
+136. def encode_urlencoded_data(
+137.     data: RequestData,
+138. ) -> tuple[dict[str, str], ByteStream]:
+139.     plain_data = []
+140.     for key, value in data.items():
+141.         if isinstance(value, (list, tuple)):
+142.             plain_data.extend([(key, primitive_value_to_str(item)) for item in value])
+143.         else:
+144.             plain_data.append((key, primitive_value_to_str(value)))
+145.     body = urlencode(plain_data, doseq=True).encode("utf-8")
+146.     content_length = str(len(body))
+147.     content_type = "application/x-www-form-urlencoded"
+148.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+149.     return headers, ByteStream(body)
+150. 
+151. 
+152. def encode_multipart_data(
+153.     data: RequestData, files: RequestFiles, boundary: bytes | None
+154. ) -> tuple[dict[str, str], MultipartStream]:
+155.     multipart = MultipartStream(data=data, files=files, boundary=boundary)
+156.     headers = multipart.get_headers()
+157.     return headers, multipart
+158. 
+159. 
+160. def encode_text(text: str) -> tuple[dict[str, str], ByteStream]:
+161.     body = text.encode("utf-8")
+162.     content_length = str(len(body))
+163.     content_type = "text/plain; charset=utf-8"
+164.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+165.     return headers, ByteStream(body)
+166. 
+167. 
+168. def encode_html(html: str) -> tuple[dict[str, str], ByteStream]:
+169.     body = html.encode("utf-8")
+170.     content_length = str(len(body))
+171.     content_type = "text/html; charset=utf-8"
+172.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+173.     return headers, ByteStream(body)
+174. 
+175. 
+176. def encode_json(json: Any) -> tuple[dict[str, str], ByteStream]:
+177.     body = json_dumps(
+178.         json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+179.     ).encode("utf-8")
+180.     content_length = str(len(body))
+181.     content_type = "application/json"
+182.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+183.     return headers, ByteStream(body)
+184. 
+185. 
+186. def validate_body_params(
+187.     content: RequestContent | None = None,
+188.     data: RequestData | None = None,
+189.     files: RequestFiles | None = None,
+190.     json: Any | None = None,
+191. ) -> None:
+192.     """
+193.     Validate that mutually exclusive body parameters are not provided
+194.     simultaneously. Raises ValueError if content and json are both set,
+195.     or if content is combined with data or files.
+196. 
+197.     Note that data and files are compatible (multipart form data).
+198.     """
+199.     has_content = content is not None
+200.     has_json = json is not None
+201.     has_data_or_files = data is not None or files is not None
+202. 
+203.     if has_content and has_json:
+204.         raise ValueError(
+205.             "Mutually exclusive parameters: 'content' and 'json'. "
+206.             "Only one may be specified."
+207.         )
+208.     if has_content and has_data_or_files:
+209.         raise ValueError(
+210.             "Mutually exclusive parameters: 'content' cannot be combined "
+211.             "with 'data' or 'files'."
+212.         )
+213.     if has_json and has_data_or_files:
+214.         raise ValueError(
+215.             "Mutually exclusive parameters: 'json' cannot be combined "
+216.             "with 'data' or 'files'."
+217.         )
+218. 
+219. 
+220. def encode_request(
+221.     content: RequestContent | None = None,
+222.     data: RequestData | None = None,
+223.     files: RequestFiles | None = None,
+224.     json: Any | None = None,
+225.     boundary: bytes | None = None,
+226. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+227.     """
+228.     Handles encoding the given `content`, `data`, `files`, and `json`,
+229.     returning a two-tuple of (<headers>, <stream>).
+230.     """
+231.     if data is not None and not isinstance(data, Mapping):
+232.         # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
+233.         # for raw request content, and `data=<form data>` for url encoded or
+234.         # multipart form content.
+235.         #
+236.         # However for compat with requests, we *do* still support
+237.         # `data=<bytes...>` usages. We deal with that case here, treating it
+238.         # as if `content=<...>` had been supplied instead.
+239.         message = "Use 'content=<...>' to upload raw bytes/text content."
+240.         warnings.warn(message, DeprecationWarning, stacklevel=2)
+241.         return encode_content(data)
+242. 
+243.     if content is not None:
+244.         return encode_content(content)
+245.     elif files:
+246.         return encode_multipart_data(data or {}, files, boundary)
+247.     elif data:
+248.         return encode_urlencoded_data(data)
+249.     elif json is not None:
+250.         return encode_json(json)
+251. 
+252.     return {}, ByteStream(b"")
+253. 
+254. 
+255. def encode_response(
+256.     content: ResponseContent | None = None,
+257.     text: str | None = None,
+258.     html: str | None = None,
+259.     json: Any | None = None,
+260. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+261.     """
+262.     Handles encoding the given `content`, returning a two-tuple of
+263.     (<headers>, <stream>).
+264.     """
+265.     if content is not None:
+266.         return encode_content(content)
+267.     elif text is not None:
+268.         return encode_text(text)
+269.     elif html is not None:
+270.         return encode_html(html)
+271.     elif json is not None:
+272.         return encode_json(json)
+273. 
+274.     return {}, ByteStream(b"")
+275.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### 💬 Copilot
+
+I found the regression: the wrapper is forwarding `content=` as `data=`, which trips the deprecation path. I'm validating that and patching it now.
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `bash`
+
+**Run targeted API tests**
+
+$ docker exec bugbash-0b982bf3 bash -lc 'cd /repo && python3 -m pytest tests/test_api.py::test_patch tests/test_api.py::test_post tests/test_api.py::test_post_byte_iterator tests/test_api.py::test_post_byte_stream tests/test_api.py::test_put -xvs'
+
+<details>
+<summary>57 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 5 items
+
+tests/test_api.py::test_patch INFO:     Started server process [7]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+FAILEDINFO:     Shutting down
+INFO:     Finished server process [7]
+
+
+=================================== FAILURES ===================================
+__________________________________ test_patch __________________________________
+
+server = <tests.conftest.TestServer object at 0x7f7c9f2b5d90>
+
+    def test_patch(server):
+>       response = httpx.patch(server.url, content=b"Hello, world!")
+
+tests/test_api.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+httpx/_api.py:441: in patch
+    return request(
+httpx/_api.py:149: in request
+    return client.request(
+httpx/_client.py:812: in request
+    request = self.build_request(
+httpx/_client.py:378: in build_request
+    return Request(
+httpx/_models.py:408: in __init__
+    headers, stream = encode_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+content = None, data = b'Hello, world!', files = None, json = None
+boundary = None
+
+    def encode_request(
+        content: RequestContent | None = None,
+        data: RequestData | None = None,
+        files: RequestFiles | None = None,
+        json: Any | None = None,
+        boundary: bytes | None = None,
+    ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+        """
+        Handles encoding the given `content`, `data`, `files`, and `json`,
+        returning a two-tuple of (<headers>, <stream>).
+        """
+        if data is not None and not isinstance(data, Mapping):
+            # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
+            # for raw request content, and `data=<form data>` for url encoded or
+            # multipart form content.
+            #
+            # However for compat with requests, we *do* still support
+            # `data=<bytes...>` usages. We deal with that case here, treating it
+            # as if `content=<...>` had been supplied instead.
+            message = "Use 'content=<...>' to upload raw bytes/text content."
+>           warnings.warn(message, DeprecationWarning, stacklevel=2)
+E           DeprecationWarning: Use 'content=<...>' to upload raw bytes/text content.
+
+httpx/_content.py:240: DeprecationWarning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.35s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "kwargs\\[\"data\"\\] = content|_prepare_body_kwargs",
+  "path": "/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+````diff
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/case_metadata.json:  "patch": "diff --git a/httpx/_api.py b/httpx/_api.py\nindex c3cda1e..7382dfa 100644\n--- a/httpx/_api.py\n+++ b/httpx/_api.py\n@@ -14,6 +14,7 @@ from ._types import (\n     QueryParamTypes,\n     RequestContent,\n     RequestData,\n+    RequestExtensions,\n     RequestFiles,\n     TimeoutTypes,\n )\n@@ -36,6 +37,33 @@ __all__ = [\n ]\n \n \n+def _prepare_body_kwargs(\n+    content: RequestContent | None = None,\n+    data: RequestData | None = None,\n+    files: RequestFiles | None = None,\n+    json: typing.Any | None = None,\n+) -> dict[str, typing.Any]:\n+    \"\"\"\n+    Prepare body-related keyword arguments for the client request call.\n+\n+    Resolves the body parameters into a clean set of kwargs, ensuring\n+    that only relevant body parameters are forwarded to the client.\n+    \"\"\"\n+    kwargs: dict[str, typing.Any] = {}\n+\n+    if json is not None:\n+        kwargs[\"json\"] = json\n+    elif files is not None:\n+        kwargs[\"files\"] = files\n+        if data is not None:\n+            kwargs[\"data\"] = data\n+    elif data is not None:\n+        kwargs[\"data\"] = data\n+    elif content is not None:\n+        kwargs[\"data\"] = content\n+    return kwargs\n+\n+\n def request(\n     method: str,\n     url: URL | str,\n@@ -53,6 +81,8 @@ def request(\n     follow_redirects: bool = False,\n     verify: ssl.SSLContext | str | bool = True,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n+    default_encoding: str | typing.Callable[[bytes], str] = \"utf-8\",\n ) -> Response:\n     \"\"\"\n     Sends an HTTP request.\n@@ -87,6 +117,10 @@ def request(\n     `ssl.SSLContext` to use a custom context.\n     * **trust_env** - *(optional)* Enables or disables usage of environment\n     variables for configuration.\n+    * **extensions** - *(optional)* A dictionary of request extensions to include\n+    in the request.\n+    * **default_encoding** - *(optional)* The default encoding to use for\n+    decoding response text. Default: \"utf-8\".\n \n     **Returns:** `Response`\n \n@@ -99,24 +133,28 @@ def request(\n     <Response [200 OK]>\n     ```\n     \"\"\"\n+    method = method.strip().upper()\n+    body_kwargs = _prepare_body_kwargs(\n+        content=content, data=data, files=files, json=json\n+    )\n+\n     with Client(\n         cookies=cookies,\n         proxy=proxy,\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        default_encoding=default_encoding,\n     ) as client:\n         return client.request(\n             method=method,\n             url=url,\n-            content=content,\n-            data=data,\n-            files=files,\n-            json=json,\n             params=params,\n             headers=headers,\n             auth=auth,\n             follow_redirects=follow_redirects,\n+            extensions=extensions,\n+            **body_kwargs,\n         )\n \n \n@@ -138,6 +176,8 @@ def stream(\n     follow_redirects: bool = False,\n     verify: ssl.SSLContext | str | bool = True,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n+    default_encoding: str | typing.Callable[[bytes], str] = \"utf-8\",\n ) -> typing.Iterator[Response]:\n     \"\"\"\n     Alternative to `httpx.request()` that streams the response body\n@@ -149,24 +189,28 @@ def stream(\n \n     [0]: /quickstart#streaming-responses\n     \"\"\"\n+    method = method.strip().upper()\n+    body_kwargs = _prepare_body_kwargs(\n+        content=content, data=data, files=files, json=json\n+    )\n+\n     with Client(\n         cookies=cookies,\n         proxy=proxy,\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        default_encoding=default_encoding,\n     ) as client:\n         with client.stream(\n             method=method,\n             url=url,\n-            content=content,\n-            data=data,\n-            files=files,\n-            json=json,\n             params=params,\n             headers=headers,\n             auth=auth,\n             follow_redirects=follow_redirects,\n+            extensions=extensions,\n+            **body_kwargs,\n         ) as response:\n             yield response\n \n@@ -183,6 +227,7 @@ def get(\n     verify: ssl.SSLContext | str | bool = True,\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends a `GET` request.\n@@ -204,6 +249,7 @@ def get(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\n \n \n@@ -219,6 +265,7 @@ def options(\n     verify: ssl.SSLContext | str | bool = True,\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends an `OPTIONS` request.\n@@ -240,6 +287,7 @@ def options(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\n \n \n@@ -255,6 +303,7 @@ def head(\n     verify: ssl.SSLContext | str | bool = True,\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends a `HEAD` request.\n@@ -276,6 +325,7 @@ def head(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\n \n \n@@ -295,6 +345,7 @@ def post(\n     verify: ssl.SSLContext | str | bool = True,\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends a `POST` request.\n@@ -317,6 +368,7 @@ def post(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\n \n \n@@ -336,6 +388,7 @@ def put(\n     verify: ssl.SSLContext | str | bool = True,\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends a `PUT` request.\n@@ -358,6 +411,7 @@ def put(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\n \n \n@@ -377,6 +431,7 @@ def patch(\n     verify: ssl.SSLContext | str | bool = True,\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends a `PATCH` request.\n@@ -399,6 +454,7 @@ def patch(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\n \n \n@@ -414,6 +470,7 @@ def delete(\n     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,\n     verify: ssl.SSLContext | str | bool = True,\n     trust_env: bool = True,\n+    extensions: RequestExtensions | None = None,\n ) -> Response:\n     \"\"\"\n     Sends a `DELETE` request.\n@@ -435,4 +492,5 @@ def delete(\n         verify=verify,\n         timeout=timeout,\n         trust_env=trust_env,\n+        extensions=extensions,\n     )\ndiff --git a/httpx/_content.py b/httpx/_content.py\nindex 6f479a0..013f658 100644\n--- a/httpx/_content.py\n+++ b/httpx/_content.py\n@@ -183,6 +183,40 @@ def encode_json(json: Any) -> tuple[dict[str, str], ByteStream]:\n     return headers, ByteStream(body)\n \n \n+def validate_body_params(\n+    content: RequestContent | None = None,\n+    data: RequestData | None = None,\n+    files: RequestFiles | None = None,\n+    json: Any | None = None,\n+) -> None:\n+    \"\"\"\n+    Validate that mutually exclusive body parameters are not provided\n+    simultaneously. Raises ValueError if content and json are both set,\n+    or if content is combined with data or files.\n+\n+    Note that data and files are compatible (multipart form data).\n+    \"\"\"\n+    has_content = content is not None\n+    has_json = json is not None\n+    has_data_or_files = data is not None or files is not None\n+\n+    if has_content and has_json:\n+        raise ValueError(\n+            \"Mutually exclusive parameters: 'content' and 'json'. \"\n+            \"Only one may be specified.\"\n+        )\n+    if has_content and has_data_or_files:\n+        raise ValueError(\n+            \"Mutually exclusive parameters: 'content' cannot be combined \"\n+            \"with 'data' or 'files'.\"\n+        )\n+    if has_json and has_data_or_files:\n+        raise ValueError(\n+            \"Mutually exclusive parameters: 'json' cannot be combined \"\n+            \"with 'data' or 'files'.\"\n+        )\n+\n+\n def encode_request(\n     content: RequestContent | None = None,\n     data: RequestData | None = None,\n",
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py:def _prepare_body_kwargs(
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py:        kwargs["data"] = content
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py:    body_kwargs = _prepare_body_kwargs(
+/tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py:    body_kwargs = _prepare_body_kwargs(
+````
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### 💬 Copilot
+
+I’ve isolated the regression to a single bad kwarg mapping and am applying the surgical fix.
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py\n@@\n     elif data is not None:\n         kwargs[\"data\"] = data\n     elif content is not None:\n-        kwargs[\"data\"] = content\n+        kwargs[\"content\"] = content\n     return kwargs\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo/httpx/_api.py
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Validate API regression fix**
+
+$ docker exec bugbash-0b982bf3 bash -lc 'cd /repo && python3 -m pytest tests/test_api.py::test_patch tests/test_api.py::test_post tests/test_api.py::test_post_byte_iterator tests/test_api.py::test_post_byte_stream tests/test_api.py::test_put -xvs && python3 -m pytest tests/test_api.py -q'
+
+<details>
+<summary>24 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 5 items
+
+tests/test_api.py::test_patch INFO:     Started server process [25]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54318 - "PATCH / HTTP/1.1" 200 OK
+PASSED
+tests/test_api.py::test_post INFO:     127.0.0.1:54322 - "POST / HTTP/1.1" 200 OK
+PASSED
+tests/test_api.py::test_post_byte_iterator INFO:     127.0.0.1:54324 - "POST / HTTP/1.1" 200 OK
+PASSED
+tests/test_api.py::test_post_byte_stream INFO:     127.0.0.1:54336 - "POST / HTTP/1.1" 200 OK
+PASSED
+tests/test_api.py::test_put INFO:     127.0.0.1:54350 - "PUT / HTTP/1.1" 200 OK
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [25]
+
+
+============================== 5 passed in 0.23s ===============================
+............                                                             [100%]
+12 passed in 0.33s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-httpx-api_body_preparation-api_contract-eb1fe148_goldeneye_86sris7o/repo && git --no-pager diff -- httpx/_api.py
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/httpx/_api.py b/httpx/_api.py
+index 7382dfa..74ff0ff 100644
+--- a/httpx/_api.py
++++ b/httpx/_api.py
+@@ -60,7 +60,7 @@ def _prepare_body_kwargs(
+     elif data is not None:
+         kwargs["data"] = data
+     elif content is not None:
+-        kwargs["data"] = content
++        kwargs["content"] = content
+     return kwargs
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `httpx/_api.py`: raw request bodies passed via `content=` are now forwarded as `content` instead of being incorrectly remapped to `data`. That removes the erroneous `DeprecationWarning` for `httpx.post()`, `put()`, `patch()`, and the shared top-level request/stream helpers when sending bytes or byte streams.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
